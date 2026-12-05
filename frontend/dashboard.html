@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ITManager</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <main class="app-content">
+        <!-- Banner de estado de conexión / errores -->
+        <div id="dashboardStatusBanner" class="alert alert-danger d-none align-items-center justify-content-between mb-4" role="alert">
+          <div>
+            <i class="bi bi-cloud-slash me-2"></i>
+            <span id="dashboardStatusMsg">No se pudieron cargar los indicadores del servidor.</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-light" id="retryDashboardBtn">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+          </button>
+        </div>
+
+        <!-- Encabezado de acciones -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h5 fw-bold mb-1">Resumen operativo de infraestructura</h2>
+            <p class="text-secondary small mb-0">
+              Indicadores en tiempo real sincronizados con PostgreSQL.
+            </p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small font-mono" id="lastUpdatedLabel">Actualizando...</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="refreshDashboardBtn">
+              <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+            </button>
+          </div>
+        </div>
+
+        <!-- Fila 1: KPIs de Inventario (5 tarjetas) -->
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-md-4 col-xl">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Total de equipos</div>
+                <div class="kpi-value" id="kpiTotalAssets">—</div>
+                <div class="kpi-meta">Parque registrado</div>
+              </div>
+              <div class="kpi-icon blue"><i class="bi bi-hdd-rack"></i></div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Disponibles</div>
+                <div class="kpi-value" id="kpiAvailableAssets">—</div>
+                <div class="kpi-meta">Listos para asignar</div>
+              </div>
+              <div class="kpi-icon green"><i class="bi bi-check2-circle"></i></div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Asignados</div>
+                <div class="kpi-value" id="kpiAssignedAssets">—</div>
+                <div class="kpi-meta">En uso activo</div>
+              </div>
+              <div class="kpi-icon cyan"><i class="bi bi-person-check"></i></div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-6 col-xl">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">En mantenimiento</div>
+                <div class="kpi-value" id="kpiMaintenanceAssets">—</div>
+                <div class="kpi-meta">Revisión técnica</div>
+              </div>
+              <div class="kpi-icon amber"><i class="bi bi-tools"></i></div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Fuera de servicio</div>
+                <div class="kpi-value" id="kpiOutOfServiceAssets">—</div>
+                <div class="kpi-meta">Requiere atención</div>
+              </div>
+              <div class="kpi-icon red"><i class="bi bi-exclamation-octagon"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila 2: KPIs de Incidencias y Mantenimientos (4 tarjetas) -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Incidencias pendientes</div>
+                <div class="kpi-value" id="kpiPendingIncidents">—</div>
+                <div class="kpi-meta">Sin asignar / en cola</div>
+              </div>
+              <div class="kpi-icon amber"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Incidencias en proceso</div>
+                <div class="kpi-value" id="kpiInProgressIncidents">—</div>
+                <div class="kpi-meta">Atención técnica activa</div>
+              </div>
+              <div class="kpi-icon cyan"><i class="bi bi-activity"></i></div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Incidencias resueltas</div>
+                <div class="kpi-value" id="kpiResolvedIncidents">—</div>
+                <div class="kpi-meta">Cerradas satisfactoriamente</div>
+              </div>
+              <div class="kpi-icon green"><i class="bi bi-patch-check"></i></div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-label">Próximos mantenimientos</div>
+                <div class="kpi-value" id="kpiUpcomingMaintenance">—</div>
+                <div class="kpi-meta">Programados (30 días)</div>
+              </div>
+              <div class="kpi-icon violet"><i class="bi bi-calendar-event"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila 3: Gráficos Chart.js -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-lg-4">
+            <div class="saas-card h-100">
+              <div class="saas-card-header">
+                <h3 class="saas-card-title">
+                  <i class="bi bi-pie-chart text-primary"></i>Equipos por categoría
+                </h3>
+              </div>
+              <div class="saas-card-body">
+                <div class="chart-container-wrap">
+                  <canvas id="assetsByCategoryChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <div class="saas-card h-100">
+              <div class="saas-card-header">
+                <h3 class="saas-card-title">
+                  <i class="bi bi-bar-chart text-info"></i>Incidencias por estado
+                </h3>
+              </div>
+              <div class="saas-card-body">
+                <div class="chart-container-wrap">
+                  <canvas id="incidentsByStatusChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <div class="saas-card h-100">
+              <div class="saas-card-header">
+                <h3 class="saas-card-title">
+                  <i class="bi bi-graph-up text-violet"></i>Mantenimientos por mes
+                </h3>
+              </div>
+              <div class="saas-card-body">
+                <div class="chart-container-wrap">
+                  <canvas id="maintenanceByMonthChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila 4: Últimas actividades, Alertas importantes y Accesos rápidos -->
+        <div class="row g-3">
+          <div class="col-12 col-xl-5">
+            <div class="saas-card h-100">
+              <div class="saas-card-header">
+                <h3 class="saas-card-title">
+                  <i class="bi bi-clock-history text-info"></i>Últimas actividades
+                </h3>
+                <a href="audit.html" class="small text-secondary">Ver auditoría</a>
+              </div>
+              <div class="saas-card-body p-0">
+                <div id="recentActivitiesList" class="p-3">
+                  <div class="text-secondary small text-center py-4">Esperando datos del servidor...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="saas-card h-100">
+              <div class="saas-card-header">
+                <h3 class="saas-card-title">
+                  <i class="bi bi-bell-fill text-warning"></i>Alertas importantes
+                </h3>
+                <a href="notifications.html" class="small text-secondary">Ir al centro</a>
+              </div>
+              <div class="saas-card-body p-0">
+                <div id="importantAlertsList" class="p-3">
+                  <div class="text-secondary small text-center py-4">Esperando alertas del servidor...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="saas-card h-100">
+              <div class="saas-card-header">
+                <h3 class="saas-card-title">
+                  <i class="bi bi-lightning-charge-fill text-primary"></i>Accesos rápidos
+                </h3>
+              </div>
+              <div class="saas-card-body d-flex flex-column gap-2" id="quickActionsContainer">
+                <a href="assets.html?action=new" class="quick-action-btn" data-roles="Administrador,Técnico">
+                  <div class="quick-action-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-plus-lg"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold small">Registrar equipo</div>
+                    <div class="text-secondary" style="font-size:0.73rem;">Alta en inventario</div>
+                  </div>
+                </a>
+
+                <a href="assignments.html?action=new" class="quick-action-btn" data-roles="Administrador,Técnico">
+                  <div class="quick-action-icon bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-arrow-left-right"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold small">Asignar equipo</div>
+                    <div class="text-secondary" style="font-size:0.73rem;">Entrega a usuario</div>
+                  </div>
+                </a>
+
+                <a href="incidents.html?action=new" class="quick-action-btn">
+                  <div class="quick-action-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-exclamation-diamond"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold small">Reportar incidencia</div>
+                    <div class="text-secondary" style="font-size:0.73rem;">Nueva solicitud técnica</div>
+                  </div>
+                </a>
+
+                <a href="maintenance.html?action=new" class="quick-action-btn" data-roles="Administrador,Técnico">
+                  <div class="quick-action-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-calendar-plus"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold small">Programar mantenimiento</div>
+                    <div class="text-secondary" style="font-size:0.73rem;">Preventivo / correctivo</div>
+                  </div>
+                </a>
+
+                <a href="reports.html" class="quick-action-btn" data-roles="Administrador,Técnico">
+                  <div class="quick-action-icon" style="background:rgba(139,92,246,0.14);color:#a78bfa;">
+                    <i class="bi bi-file-earmark-spreadsheet"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold small">Generar reportes</div>
+                    <div class="text-secondary" style="font-size:0.73rem;">Exportar PDF o Excel</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

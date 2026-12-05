@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incidencias Técnicas — ITManager</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <main class="app-content">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h5 fw-bold mb-1">Mesa de Incidencias Técnicas</h2>
+            <p class="text-secondary small mb-0">
+              Registro de fallas, asignación a técnicos, seguimiento por comentarios y resolución.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="newIncidentBtn">
+            <i class="bi bi-plus-lg me-1"></i>Reportar incidencia
+          </button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="saas-card mb-4">
+          <div class="saas-card-body py-3">
+            <form id="incidentsFilterForm" class="row g-2 align-items-end">
+              <div class="col-12 col-md-4">
+                <label for="incidentSearch" class="form-label">Buscar</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text"><i class="bi bi-search"></i></span>
+                  <input type="search" class="form-control" id="incidentSearch" placeholder="Título, equipo o código..." />
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="incidentStatusFilter" class="form-label">Estado</label>
+                <select class="form-select form-select-sm" id="incidentStatusFilter">
+                  <option value="">Todos los estados</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="asignada">Asignada</option>
+                  <option value="en_proceso">En proceso</option>
+                  <option value="resuelta">Resuelta</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="incidentPriorityFilter" class="form-label">Prioridad</label>
+                <select class="form-select form-select-sm" id="incidentPriorityFilter">
+                  <option value="">Todas las prioridades</option>
+                  <option value="baja">Baja</option>
+                  <option value="media">Media</option>
+                  <option value="alta">Alta</option>
+                  <option value="critica">Crítica</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="saas-card">
+          <div class="saas-card-header">
+            <h3 class="saas-card-title"><i class="bi bi-exclamation-diamond text-warning"></i>Tickets registrados</h3>
+            <span class="badge bg-secondary bg-opacity-25 text-light font-mono" id="incidentsCountBadge">0</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-dark-saas table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Ticket / Asunto</th>
+                  <th>Equipo</th>
+                  <th>Prioridad</th>
+                  <th>Estado</th>
+                  <th>Reportado por</th>
+                  <th>Técnico asignado</th>
+                  <th>Fecha</th>
+                  <th class="text-end">Gestión</th>
+                </tr>
+              </thead>
+              <tbody id="incidentsTableBody">
+                <tr>
+                  <td colspan="8" class="text-center text-secondary py-4">Cargando incidencias...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="incidentsPagination"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Reportar Incidencia -->
+  <div class="modal fade" id="newIncidentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Reportar nueva incidencia</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="newIncidentForm" novalidate>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="incidentAssetId" class="form-label">Equipo afectado *</label>
+              <select class="form-select" id="incidentAssetId" required>
+                <option value="">Selecciona un equipo...</option>
+              </select>
+              <div class="invalid-feedback">Selecciona el equipo afectado.</div>
+            </div>
+            <div class="mb-3">
+              <label for="incidentTitle" class="form-label">Título / Resumen *</label>
+              <input type="text" class="form-control" id="incidentTitle" required minlength="4" maxlength="150" placeholder="Ej. Falla de encendido o sobrecalentamiento" />
+              <div class="invalid-feedback">Ingresa un título descriptivo.</div>
+            </div>
+            <div class="mb-3">
+              <label for="incidentPriority" class="form-label">Prioridad *</label>
+              <select class="form-select" id="incidentPriority" required>
+                <option value="baja">Baja</option>
+                <option value="media" selected>Media</option>
+                <option value="alta">Alta</option>
+                <option value="critica">Crítica</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="incidentDescription" class="form-label">Descripción detallada *</label>
+              <textarea class="form-control" id="incidentDescription" rows="4" required minlength="10" placeholder="Describe síntomas, mensajes de error y cuándo comenzó el problema..."></textarea>
+              <div class="invalid-feedback">Describe el problema (mínimo 10 caracteres).</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="createIncidentBtn">
+              <i class="bi bi-send me-1"></i>Enviar reporte
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detalle y Seguimiento de Incidencia -->
+  <div class="modal fade" id="incidentDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="detailIncidentHeading">Detalle de incidencia</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="incidentDetailBody">
+          <div class="text-center text-secondary py-4">Cargando detalle...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/incidents.js"></script>
+</body>
+</html>

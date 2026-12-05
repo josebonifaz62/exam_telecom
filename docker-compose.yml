@@ -1,0 +1,72 @@
+services:
+  itmanager-db:
+    image: postgres:16-alpine
+    container_name: itmanager-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-itmanager_db}
+      POSTGRES_USER: ${DB_USER:-itmanager_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-itmanager_pg_pass_2026_secure}
+    volumes:
+      - itmanager_pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/seeds.sql:/docker-entrypoint-initdb.d/02-seeds.sql:ro
+    networks:
+      - itmanager-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-itmanager_user} -d ${DB_NAME:-itmanager_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+
+  itmanager-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: itmanager-backend
+    restart: unless-stopped
+    depends_on:
+      itmanager-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      DB_HOST: itmanager-db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-itmanager_db}
+      DB_USER: ${DB_USER:-itmanager_user}
+      DB_PASSWORD: ${DB_PASSWORD:-itmanager_pg_pass_2026_secure}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-10}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-200}
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-20}
+    networks:
+      - itmanager-net
+    mem_limit: 256m
+
+  itmanager-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: itmanager-frontend
+    restart: unless-stopped
+    depends_on:
+      - itmanager-backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - itmanager-net
+    mem_limit: 64m
+
+volumes:
+  itmanager_pgdata:
+    name: itmanager_pgdata
+
+networks:
+  itmanager-net:
+    name: itmanager-net
+    driver: bridge

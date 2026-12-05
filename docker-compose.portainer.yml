@@ -1,0 +1,17 @@
+# Stack opcional para administración visual de contenedores con Portainer CE en AWS EC2
+# Uso: docker compose -f docker-compose.portainer.yml up -d
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: itmanager-portainer
+    restart: unless-stopped
+    ports:
+      - "9443:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    mem_limit: 128m
+
+volumes:
+  portainer_data:
+    name: portainer_data

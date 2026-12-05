@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reportes — ITManager</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar"></aside>
+
+    <div class="app-main">
+      <header class="app-topbar" id="appTopbar"></header>
+
+      <main class="app-content">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h5 fw-bold mb-1">Centro de Reportes y Exportación</h2>
+            <p class="text-secondary small mb-0">
+              Genera informes operativos filtrables y expórtalos a PDF o Excel (.xlsx).
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-danger btn-sm" id="exportPdfBtn">
+              <i class="bi bi-file-earmark-pdf me-1"></i>Exportar PDF
+            </button>
+            <button type="button" class="btn btn-outline-success btn-sm" id="exportExcelBtn">
+              <i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector y filtros de reporte -->
+        <div class="saas-card mb-4">
+          <div class="saas-card-body">
+            <form id="reportFilterForm" class="row g-3 align-items-end">
+              <div class="col-12 col-md-4 col-xl-3">
+                <label for="reportType" class="form-label">Tipo de reporte *</label>
+                <select class="form-select form-select-sm" id="reportType" required>
+                  <option value="general_inventory">Inventario general</option>
+                  <option value="assets_by_category">Equipos por categoría</option>
+                  <option value="assets_by_department">Equipos por departamento</option>
+                  <option value="assigned_assets">Equipos asignados</option>
+                  <option value="assets_in_maintenance">Equipos en mantenimiento</option>
+                  <option value="incidents_history">Historial de incidencias</option>
+                  <option value="incidents_by_priority">Incidencias por prioridad</option>
+                  <option value="maintenance_costs">Costos de mantenimiento</option>
+                </select>
+              </div>
+
+              <div class="col-6 col-md-4 col-xl-2">
+                <label for="reportStartDate" class="form-label">Desde</label>
+                <input type="date" class="form-control form-control-sm" id="reportStartDate" />
+              </div>
+
+              <div class="col-6 col-md-4 col-xl-2">
+                <label for="reportEndDate" class="form-label">Hasta</label>
+                <input type="date" class="form-control form-control-sm" id="reportEndDate" />
+              </div>
+
+              <div class="col-6 col-md-4 col-xl-2">
+                <label for="reportCategory" class="form-label">Categoría</label>
+                <select class="form-select form-select-sm" id="reportCategory">
+                  <option value="">Todas</option>
+                </select>
+              </div>
+
+              <div class="col-6 col-md-4 col-xl-2">
+                <label for="reportDepartment" class="form-label">Departamento</label>
+                <select class="form-select form-select-sm" id="reportDepartment">
+                  <option value="">Todos</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4 col-xl-1 d-grid">
+                <button type="submit" class="btn btn-primary btn-sm" id="generateReportBtn">Generar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Resumen y tabla de resultados -->
+        <div class="saas-card">
+          <div class="saas-card-header">
+            <h3 class="saas-card-title" id="reportTableTitle">
+              <i class="bi bi-file-earmark-bar-graph text-primary"></i>Vista previa del reporte
+            </h3>
+            <span class="badge bg-secondary bg-opacity-25 text-light font-mono" id="reportRowsCount">0 filas</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-dark-saas table-hover align-middle" id="reportPreviewTable">
+              <thead id="reportTableHead"></thead>
+              <tbody id="reportTableBody">
+                <tr>
+                  <td class="text-center text-secondary py-4">Generando vista previa...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/pages/reports.js"></script>
+</body>
+</html>
